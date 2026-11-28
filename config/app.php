@@ -67,6 +67,10 @@ return [
 
     'timezone' => 'UTC',
 
+    // Timezone the API uses to SHOW dates and to group daily stats.
+    // Data is still stored in UTC (the 'timezone' above), so nothing shifts.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Amman'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
