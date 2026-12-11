@@ -15,6 +15,8 @@ class TurnAnalysis extends Model
         'is_reliable',
         'content_score',
         'content_feedback',
+        'language_score',
+        'language_feedback',
         'speech_pace_wpm',
         'filler_word_count',
         'longest_pause_ms',
@@ -36,6 +38,7 @@ class TurnAnalysis extends Model
     {
         return [
             'content_feedback' => 'array',
+            'language_feedback' => 'array',
             'voice_feedback' => 'array',
             'facial_feedback' => 'array',
             'timeline' => 'array',

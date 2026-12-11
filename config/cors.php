@@ -27,7 +27,9 @@ return [
 
     'exposed_headers' => [],
 
-    'max_age' => 0,
+    // How long (seconds) the browser remembers the CORS "permission" answer (the OPTIONS preflight).
+    // 7200 = 2 hours, the most Chrome/Edge accept. 0 = ask again before EVERY request.
+    'max_age' => 7200,
 
     'supports_credentials' => true,
 

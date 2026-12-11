@@ -15,6 +15,7 @@ class ResumeAnalysis extends Model
         'resume_version_id',
         'status',
         'overall_score',
+        'summary',
         'parsing_issues',
         'strengths',
         'weaknesses',

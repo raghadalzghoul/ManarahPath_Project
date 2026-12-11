@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\Admin\SubscriptionController;
 use App\Http\Controllers\Api\Admin\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\InterviewController as CandidateInterviewController;
+use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\ResumeController as CandidateResumeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,6 +27,27 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
     return $request->user();
 });
 
+// The logged-in user's own profile (name, gender).
+Route::middleware(['auth:sanctum'])->patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+/*
+|--------------------------------------------------------------------------
+| Candidate CVs  ->  /api/resumes/*   (only their own: ResumePolicy)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth:sanctum')
+    ->prefix('resumes')
+    ->name('resumes.')
+    ->group(function () {
+        Route::get('/', [CandidateResumeController::class, 'index'])->name('index');
+        Route::post('/', [CandidateResumeController::class, 'store'])->middleware('throttle:10,1')->name('store');
+        Route::get('/{resume}', [CandidateResumeController::class, 'show'])->name('show');
+        Route::get('/{resume}/file', [CandidateResumeController::class, 'file'])->name('file');
+        Route::post('/{resume}/analyze', [CandidateResumeController::class, 'analyze'])->middleware('throttle:5,1')->name('analyze');
+        Route::get('/{resume}/analysis', [CandidateResumeController::class, 'analysis'])->name('analysis');
+        Route::delete('/{resume}', [CandidateResumeController::class, 'destroy'])->name('destroy');
+    });
+
 /*
 |--------------------------------------------------------------------------
 | Admin API  ->  /api/admin/*
@@ -31,6 +55,8 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 | Only logged-in, active users with role = admin get through.
 */
 Route::middleware(['auth:sanctum', 'admin'])
+
+
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -66,3 +92,46 @@ Route::middleware(['auth:sanctum', 'admin'])
         Route::get('/subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
         Route::get('/subscriptions/{subscription}', [SubscriptionController::class, 'show'])->name('subscriptions.show');
     });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| Candidate interviews  ->  /api/interviews/*
+|--------------------------------------------------------------------------
+| Any logged-in user, but only on their own interviews (InterviewPolicy).
+| scopeBindings(): a {turn} must belong to the {interview} in the URL, otherwise 404.
+*/
+Route::middleware('auth:sanctum')
+    ->prefix('interviews')
+    ->name('interviews.')
+    ->scopeBindings()
+    ->group(function () {
+        Route::get('/', [CandidateInterviewController::class, 'index'])->name('index');
+        Route::post('/', [CandidateInterviewController::class, 'store'])->middleware('throttle:10,1')->name('store');
+        Route::get('/clips/{name}/{language}', [CandidateInterviewController::class, 'clip'])
+            ->whereIn('name', ['filler', 'closing', 'clarify'])
+            ->whereIn('language', ['ar', 'en'])
+            ->name('clip');
+        Route::get('/{interview}', [CandidateInterviewController::class, 'show'])->name('show');
+        Route::post('/{interview}/start', [CandidateInterviewController::class, 'start'])->name('start');
+        Route::post('/{interview}/stt-token', [CandidateInterviewController::class, 'sttToken'])->middleware('throttle:10,1')->name('stt-token');
+        Route::post('/{interview}/turns/{turn}/draft', [CandidateInterviewController::class, 'draft'])->middleware('throttle:60,1')->name('draft');
+        Route::post('/{interview}/turns/{turn}/answer', [CandidateInterviewController::class, 'answer'])->name('answer');
+        Route::get('/{interview}/turns/{turn}/audio', [CandidateInterviewController::class, 'audio'])->middleware('throttle:60,1')->name('audio');
+        Route::post('/{interview}/finish', [CandidateInterviewController::class, 'finish'])->name('finish');
+        Route::get('/{interview}/report', [CandidateInterviewController::class, 'report'])->name('report');
+    });    

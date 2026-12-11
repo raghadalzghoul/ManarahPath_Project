@@ -49,6 +49,19 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
+    /**
+     * How the AI must address this user. Arabic grammar changes with gender ("قدّمتَ" / "قدّمتِ"),
+     * so the AI is told, never left to guess it from the name.
+     */
+    public function genderForAi(): string
+    {
+        return match ($this->gender) {
+            'female' => 'The candidate is a woman: in Arabic, always address her with feminine forms.',
+            'male' => 'The candidate is a man: in Arabic, always address him with masculine forms.',
+            default => 'The candidate\'s gender is unknown: in Arabic, use neutral phrasing and never guess it from the name.',
+        };
+    }
+
     /** Paths of every file this user uploaded (CV files + interview recordings). */
     public function storedFilePaths(): array
     {
@@ -63,6 +76,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = [
         'name',
+        'gender',
         'email',
         'password',
         'locale',

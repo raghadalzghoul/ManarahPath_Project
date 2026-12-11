@@ -11,8 +11,10 @@ class InterviewReport extends Model
 {
     protected $fillable = [
         'interview_id',
+        'status',
         'overall_score',
         'content_score',
+        'language_score',
         'voice_score',
         'facial_score',
         'summary',

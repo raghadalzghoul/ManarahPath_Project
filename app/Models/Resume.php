@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Resume extends Model
 {
+    public const STATUS_PENDING = 'pending';     // uploaded, the text is being read
+
+    public const STATUS_READY = 'ready';         // the text is ready to use
+
+    public const STATUS_FAILED = 'failed';       // the file couldn't be read (an image PDF...)
+
+    public const STATUS_REJECTED = 'rejected';   // not a CV, or not an IT CV
+
     protected $fillable = [
         'user_id',
         'title',
@@ -16,7 +24,16 @@ class Resume extends Model
         'file_path',
         'extracted_text',
         'status',
+        'error_message',
+        'scope',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'scope' => 'array',
+        ];
+    }
 
     public function user(): BelongsTo
     {

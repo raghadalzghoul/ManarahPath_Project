@@ -33,6 +33,20 @@ return [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
+
+
+    ],
+
+
+
+        'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+        'url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+    ],
+
+    'elevenlabs' => [
+        'key' => env('ELEVENLABS_API_KEY'),
+        'url' => env('ELEVENLABS_BASE_URL', 'https://api.elevenlabs.io/v1'),
     ],
 
 ];
