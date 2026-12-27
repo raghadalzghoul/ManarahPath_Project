@@ -44,6 +44,14 @@ return [
         'url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
     ],
 
+    // GitHub scan: public repositories only. The token is optional (no scopes needed):
+    // without it GitHub allows 60 requests an hour per server, with it 5000.
+    'github' => [
+        'token' => env('GITHUB_TOKEN'),
+        'url' => env('GITHUB_API_URL', 'https://api.github.com'),
+        'raw_url' => 'https://raw.githubusercontent.com',
+    ],
+
     'elevenlabs' => [
         'key' => env('ELEVENLABS_API_KEY'),
         'url' => env('ELEVENLABS_BASE_URL', 'https://api.elevenlabs.io/v1'),

@@ -76,6 +76,8 @@ class ResumeAnalyst
             years of experience are NOT expected.
 
             Today is {$today}. Dates up to this month are in the past, not the future.
+            If the text ends with "LINKS IN THE FILE", those are real clickable links the candidate hid behind words
+            like "GitHub" or "Live demo". Treat them as present: never say a project or profile link is missing when it is listed there.
 
             Rules:
             - Be specific: refer to what is actually written (project names, skills, wording). Never invent anything.

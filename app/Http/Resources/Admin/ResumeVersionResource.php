@@ -16,6 +16,8 @@ class ResumeVersionResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'type' => $this->type,          // enhanced, created, tailored
+            'status' => $this->status,
+            'updated_at' => $this->dateTime($this->updated_at),
             'language' => $this->language,  // ar, en
             'template' => $this->template,
             'job_post_id' => $this->job_post_id,

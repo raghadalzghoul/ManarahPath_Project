@@ -18,6 +18,7 @@ class ResumeAnalysisResource extends JsonResource
         return [
             'id' => $this->id,
             'resume_id' => $this->resume_id,
+            'resume_version_id' => $this->resume_version_id,
             'status' => $this->status, // pending, processing, ready, failed
             'overall_score' => $this->overall_score,
             'ats_score' => $this->ai_meta['ats_score'] ?? null,

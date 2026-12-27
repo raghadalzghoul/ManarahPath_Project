@@ -4,11 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/** One step of a learning plan: learn, practice, or build a project that proves the skill. */
 class GrowthPlanItem extends Model
 {
+    public const TODO = 'todo';
+
+    public const DOING = 'doing';
+
+    public const DONE = 'done';
+
     protected $fillable = [
         'growth_plan_id',
         'skill_gap_id',
@@ -16,6 +21,10 @@ class GrowthPlanItem extends Model
         'title',
         'description',
         'search_keywords',
+        'estimated_hours',
+        'week',
+        'proof',
+        'cv_project',
         'position',
         'status',
         'due_date',

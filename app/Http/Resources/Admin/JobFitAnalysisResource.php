@@ -16,6 +16,7 @@ class JobFitAnalysisResource extends JsonResource
             'id' => $this->id,
             'status' => $this->status,
             'match_score' => $this->match_score,
+            'potential_score' => $this->potential_score,
             'created_at' => $this->dateTime($this->created_at),
 
             'user' => new UserSummaryResource($this->whenLoaded('user')),
@@ -23,6 +24,10 @@ class JobFitAnalysisResource extends JsonResource
             'skill_gaps_count' => $this->whenCounted('skillGaps'),
 
             // Details page only
+            'summary' => $this->when($request->routeIs('admin.job-fit.show'), $this->summary),
+            'requirements' => $this->when($request->routeIs('admin.job-fit.show'), $this->requirements),
+            'error_message' => $this->when($request->routeIs('admin.job-fit.show'), $this->error_message),
+            'job_scope' => $this->when($request->routeIs('admin.job-fit.show'), fn () => $this->jobPost?->scope),
             'matched_requirements' => $this->when($request->routeIs('admin.job-fit.show'), $this->matched_requirements),
             'missing_requirements' => $this->when($request->routeIs('admin.job-fit.show'), $this->missing_requirements),
             'recommendations' => $this->when($request->routeIs('admin.job-fit.show'), $this->recommendations),

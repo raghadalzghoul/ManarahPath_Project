@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
 
+        // Stripe calls /stripe/webhook (Laravel Cashier) from its servers: no CSRF token there.
+        $middleware->validateCsrfTokens(except: ['stripe/*']);
+
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,

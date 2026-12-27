@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\ResumeAnalysis;
 use App\Services\Resume\ResumeAnalyst;
 use App\Services\Resume\ResumeChecks;
+use App\Services\Resume\ResumeContent;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -37,7 +38,10 @@ class AnalyzeResumeJob implements ShouldQueue
 
         $analysis->forceFill(['status' => 'processing'])->save();
 
-        $text = (string) $analysis->resume?->extracted_text;
+        // An uploaded file (its text) or a CV version built / improved on the platform (its content as text).
+        $text = $analysis->resume_version_id
+            ? ResumeContent::toText((array) $analysis->resumeVersion?->content)
+            : (string) $analysis->resume?->extracted_text;
         $results = $checks->run($text);
         $atsScore = $checks->score($results);
 

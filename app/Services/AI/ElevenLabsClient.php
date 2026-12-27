@@ -2,6 +2,7 @@
 
 namespace App\Services\AI;
 
+use App\Services\Interview\VoiceStatus;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -70,8 +71,7 @@ class ElevenLabsClient
         }
 
         if ($response->failed() || blank($response->json('token'))) {
-            throw new AiException("ElevenLabs token error {$response->status()}: "
-                .$response->json('detail.message', $response->body()));
+            $this->fail($response, 'ElevenLabs token error');
         }
 
         return $response->json('token');
@@ -100,11 +100,40 @@ class ElevenLabsClient
         }
 
         if ($response->failed()) {
-            throw new AiException("ElevenLabs error {$response->status()}: "
-                .$response->json('detail.message', $response->body()));
+            $this->fail($response, 'ElevenLabs error');
         }
 
         return $response;
+    }
+
+    // ElevenLabs "detail.status" values that mean: the account or the key must be fixed, retrying won't help.
+    private const ACCOUNT_ERRORS = [
+        'quota_exceeded',      // no credits left (account) OR the key reached its own credit limit
+        'invalid_api_key',
+        'payment_required',
+        'account_suspended',
+        'subscription_inactive',
+    ];
+
+    /**
+     * Throw the right exception for a refused request.
+     * Credits / key problems → VoiceQuotaException, and every interview is paused for a few minutes.
+     *
+     * @throws AiException
+     */
+    private function fail(Response $response, string $prefix): never
+    {
+        // When streaming, the body hasn't been read yet: read it now (it's a short JSON error).
+        $status = (string) $response->json('detail.status', '');
+        $message = "{$prefix} {$response->status()}: ".$response->json('detail.message', $response->body());
+
+        if (in_array($status, self::ACCOUNT_ERRORS, true) || in_array($response->status(), [401, 402], true)) {
+            VoiceStatus::markDown($status ?: 'http_'.$response->status(), $message);
+
+            throw new VoiceQuotaException($message);
+        }
+
+        throw new AiException($message);
     }
 
     /**

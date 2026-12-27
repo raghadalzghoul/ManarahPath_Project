@@ -238,7 +238,24 @@ class InterviewerBrain
             '',
             '# CANDIDATE CV',
             $resume ? Str::limit($resume, 6000) : 'No CV provided.',
+            ...$this->fitContext($job['fit'] ?? null),
         ]);
+    }
+
+    /** What Job-Fit found when it compared this CV with this job (only when the interview comes from Job-Fit). */
+    private function fitContext(?array $fit): array
+    {
+        if (! $fit) {
+            return [];
+        }
+
+        return [
+            '',
+            '# JOB-FIT (this CV compared with this job)',
+            'Match: '.($fit['match_score'] ?? '?').'%',
+            'Strengths (shown in the CV): '.(implode('; ', $fit['strengths'] ?? []) ?: 'none'),
+            'Gaps (missing or partly shown): '.(implode('; ', $fit['gaps'] ?? []) ?: 'none'),
+        ];
     }
 
     /** ③a The task: write the plan (main questions first, then reserve ones). */
@@ -265,6 +282,7 @@ class InterviewerBrain
         - Deeper questions about important job requirements that the main questions did not cover.
         - They must not repeat any main question.
 
+        {$this->fitTask($interview)}
         LEVEL: every question must match the job's expected level ({$this->targetLevel($interview)}).
         - entry / junior: fundamentals, their projects (graduation project, internship, bootcamp),
           how they learn and how they solve problems. No large-scale system design, no team leadership,
@@ -276,6 +294,23 @@ class InterviewerBrain
         Each question must be different and must be answerable in about one minute.
         For each question, also give a short "focus" (what it checks), in English,
         and its "level" (entry, junior, mid or senior): be honest, it is checked.
+        TXT;
+    }
+
+    /** With a Job-Fit result: go deeper on a strength, and check one important gap fairly. */
+    private function fitTask(Interview $interview): string
+    {
+        if (empty($interview->job_snapshot['fit'])) {
+            return '';
+        }
+
+        return <<<TXT
+        JOB-FIT: there is a JOB-FIT section above. Use it:
+        - One main question goes deeper into one of the STRENGTHS (how they really built or used it).
+        - One question (main or extra) checks the most important GAP, fairly and kindly: ask how they would
+          approach it, what related experience they have, or how they would learn it quickly. Never say or
+          suggest that their CV is missing it, and never make them feel judged.
+
         TXT;
     }
 

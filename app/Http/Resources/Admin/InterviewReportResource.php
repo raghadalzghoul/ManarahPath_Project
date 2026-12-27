@@ -15,6 +15,7 @@ class InterviewReportResource extends JsonResource
         return [
             'overall_score' => $this->overall_score,
             'content_score' => $this->content_score,
+            'language_score' => $this->language_score,
             'voice_score' => $this->voice_score,
             'facial_score' => $this->facial_score,
             'summary' => $this->summary,

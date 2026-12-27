@@ -25,6 +25,8 @@ class GithubScanResource extends JsonResource
             'findings_count' => $this->whenCounted('findings'),
 
             // Details page only
+            'repos' => $this->when($request->routeIs('admin.github-scans.show'), $this->repos),
+            'tips' => $this->when($request->routeIs('admin.github-scans.show'), $this->tips),
             'findings' => $this->whenLoaded('findings', fn () => $this->findings->map(fn ($finding) => [
                 'id' => $finding->id,
                 'skill_name' => $finding->skill_name,

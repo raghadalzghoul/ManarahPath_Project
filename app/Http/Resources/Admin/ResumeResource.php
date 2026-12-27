@@ -18,6 +18,8 @@ class ResumeResource extends JsonResource
             'original_filename' => $this->original_filename,
             'status' => $this->status,
             'has_extracted_text' => filled($this->extracted_text),
+            'error_message' => $this->error_message,           // why a CV failed / was refused
+            'scope' => $this->scope,                           // the IT check (is_it, years_experience, field...)
             'created_at' => $this->dateTime($this->created_at),
             'updated_at' => $this->dateTime($this->updated_at),
 

@@ -49,4 +49,16 @@ class Resume extends Model
     {
         return $this->hasMany(ResumeVersion::class);
     }
+
+    /** The newest review of this CV (any status: the list shows "analyzing…" too). */
+    public function latestAnalysis(): HasOne
+    {
+        return $this->hasOne(ResumeAnalysis::class)->latestOfMany();
+    }
+
+    /** The newest AI-improved version of this CV (saved in "My CV versions"). */
+    public function latestImproved(): HasOne
+    {
+        return $this->hasOne(ResumeVersion::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('type', ResumeVersion::TYPE_ENHANCED));
+    }
 }

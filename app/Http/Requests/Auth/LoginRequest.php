@@ -30,6 +30,8 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            // Two separate sign-in pages: /login for candidates, /admin/login for admins.
+            'portal' => ['nullable', 'in:candidate,admin'],
         ];
     }
 
@@ -43,6 +45,18 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => __('auth.failed'),
+            ]);
+        }
+
+        // Each kind of account signs in ONLY from its own page. The wrong page gets the same
+        // "credentials do not match" message, so it never reveals that an admin account exists.
+        $wantsAdmin = $this->input('portal', 'candidate') === 'admin';
+        if (Auth::user()->isAdmin() !== $wantsAdmin) {
+            Auth::guard('web')->logout();
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

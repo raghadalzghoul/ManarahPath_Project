@@ -115,6 +115,11 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // A user can upload several CVs (see the allow_multiple_resumes migration).
+    public function jobApplications(): HasMany
+    {
+        return $this->hasMany(JobApplication::class);
+    }
+
     public function resumes(): HasMany
     {
         return $this->hasMany(Resume::class);

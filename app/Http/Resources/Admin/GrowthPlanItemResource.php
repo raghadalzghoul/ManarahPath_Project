@@ -19,6 +19,9 @@ class GrowthPlanItemResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'search_keywords' => $this->search_keywords,
+            'estimated_hours' => $this->estimated_hours,
+            'week' => $this->week,
+            'proof' => $this->proof,
             'status' => $this->status, // todo, doing, done
             'due_date' => $this->dateOnly($this->due_date),
             'completed_at' => $this->dateTime($this->completed_at),

@@ -16,6 +16,10 @@ class GrowthPlanResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'status' => $this->status, // active, completed, archived
+            'generation_status' => $this->generation_status, // the AI writing the plan: pending, processing, ready, failed
+            'hours_per_week' => $this->hours_per_week,
+            'summary' => $this->summary,
+            'error_message' => $this->error_message,
             'target_date' => $this->dateOnly($this->target_date),
             'created_at' => $this->dateTime($this->created_at),
 

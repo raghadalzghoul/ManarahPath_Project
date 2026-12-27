@@ -18,6 +18,7 @@ class ResumeAnalysisResource extends JsonResource
             'resume_version_id' => $this->resume_version_id,
             'status' => $this->status,
             'overall_score' => $this->overall_score,
+            'summary' => $this->summary,
             'strengths' => $this->strengths,
             'weaknesses' => $this->weaknesses,
             'parsing_issues' => $this->parsing_issues,

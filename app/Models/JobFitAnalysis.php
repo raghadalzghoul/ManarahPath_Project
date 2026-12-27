@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class JobFitAnalysis extends Model
 {
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_PROCESSING = 'processing';
+
+    public const STATUS_READY = 'ready';
+
+    public const STATUS_FAILED = 'failed';
+
     protected $fillable = [
         'user_id',
         'job_post_id',
@@ -16,6 +24,10 @@ class JobFitAnalysis extends Model
         'resume_version_id',
         'status',
         'match_score',
+        'potential_score',
+        'summary',
+        'requirements',
+        'error_message',
         'matched_requirements',
         'missing_requirements',
         'recommendations',
@@ -25,6 +37,7 @@ class JobFitAnalysis extends Model
     protected function casts(): array
     {
         return [
+            'requirements' => 'array',
             'matched_requirements' => 'array',
             'missing_requirements' => 'array',
             'recommendations' => 'array',

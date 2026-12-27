@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Billing\UsageLimits;
 use App\Http\Requests\Resume\StoreResumeRequest;
 use App\Http\Resources\ResumeAnalysisResource;
 use App\Http\Resources\ResumeResource;
+use App\Http\Resources\ResumeVersionResource;
 use App\Jobs\AnalyzeResumeJob;
+use App\Jobs\EnhanceResumeJob;
 use App\Jobs\ExtractResumeTextJob;
 use App\Models\Resume;
+use App\Models\ResumeVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -24,7 +28,7 @@ class ResumeController extends Controller
     /** GET /api/resumes  →  my CVs, newest first */
     public function index(Request $request): AnonymousResourceCollection
     {
-        return ResumeResource::collection($request->user()->resumes()->latest()->get());
+        return ResumeResource::collection($request->user()->resumes()->with(['latestAnalysis', 'latestImproved'])->latest()->get());
     }
 
     /** POST /api/resumes  →  save the file, then read it in the background */
@@ -58,7 +62,7 @@ class ResumeController extends Controller
     {
         Gate::authorize('view', $resume);
 
-        return new ResumeResource($resume);
+        return new ResumeResource($resume->load(['latestAnalysis', 'latestImproved']));
     }
 
     /** GET /api/resumes/{resume}/file  →  download the original file */
@@ -73,9 +77,10 @@ class ResumeController extends Controller
     }
 
     /** POST /api/resumes/{resume}/analyze  →  a new review, prepared in the background */
-    public function analyze(Request $request, Resume $resume): JsonResponse
+    public function analyze(Request $request, Resume $resume, UsageLimits $limits): JsonResponse
     {
         Gate::authorize('view', $resume);
+        $limits->ensureCan($request->user(), 'cv_review');
 
         abort_unless($resume->status === Resume::STATUS_READY, 409, 'This CV can\'t be analyzed: it wasn\'t read successfully.');
 
@@ -97,6 +102,47 @@ class ResumeController extends Controller
         $analysis = $resume->analyses()->latest('id')->first();
 
         return response()->json(['data' => $analysis ? new ResumeAnalysisResource($analysis) : null]);
+    }
+
+    /** POST /api/resumes/{resume}/enhance  →  a new improved version, prepared in the background */
+    public function enhance(Request $request, Resume $resume, UsageLimits $limits): JsonResponse
+    {
+        Gate::authorize('view', $resume);
+        $limits->ensureCan($request->user(), 'cv_improve');
+
+        abort_unless($resume->status === Resume::STATUS_READY, 409, 'This CV can\'t be improved: it wasn\'t read successfully.');
+
+        // An uploaded file never changes, so improving it twice gives nothing new.
+        // (Allowed again only if the last try failed or the improved version was deleted.)
+        $alreadyImproved = $resume->versions()
+            ->where('type', ResumeVersion::TYPE_ENHANCED)
+            ->where('status', '!=', ResumeVersion::STATUS_FAILED)
+            ->exists();
+        abort_if($alreadyImproved, 409, 'This CV is already improved. Open the improved version in My CV versions to keep working on it.');
+
+        $title = $resume->title ?: pathinfo((string) $resume->original_filename, PATHINFO_FILENAME) ?: 'My CV';
+
+        $version = $resume->versions()->create([
+            'user_id' => $request->user()->id,
+            'title' => Str::limit("{$title} (improved)", 250, ''),
+            'type' => ResumeVersion::TYPE_ENHANCED,
+            'status' => ResumeVersion::STATUS_PENDING,
+            'language' => 'en',
+        ]);
+
+        EnhanceResumeJob::dispatch($version);
+
+        return (new ResumeVersionResource($version))->response()->setStatusCode(201);
+    }
+
+    /** GET /api/resumes/{resume}/enhanced  →  the latest improved version (data: null if there is none yet) */
+    public function enhanced(Resume $resume): JsonResponse
+    {
+        Gate::authorize('view', $resume);
+
+        $version = $resume->versions()->where('type', ResumeVersion::TYPE_ENHANCED)->latest('id')->first();
+
+        return response()->json(['data' => $version ? new ResumeVersionResource($version) : null]);
     }
 
     /** DELETE /api/resumes/{resume}  →  the row and the file */

@@ -48,7 +48,7 @@ class JobFitController extends Controller
     {
         $jobFitAnalysis->load([
             'user:id,name,email',
-            'jobPost:id,title,company_name,level',
+            'jobPost:id,title,company_name,level,scope',
             'resume:id,title,original_filename',
             'resumeVersion:id,title',
             'skillGaps',

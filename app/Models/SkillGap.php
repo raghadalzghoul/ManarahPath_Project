@@ -9,6 +9,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class SkillGap extends Model
 {
+    public const OPEN = 'open';
+
+    public const IN_PROGRESS = 'in_progress';
+
+    public const CLOSED = 'closed';
+
+    /** The job post that holds the skills a candidate adds by hand (not from Job-Fit). */
+    public const OWN_GOALS_TITLE = 'My own learning goals';
+
     protected $fillable = [
         'user_id',
         'job_post_id',

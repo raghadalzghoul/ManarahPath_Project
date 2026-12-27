@@ -32,6 +32,9 @@ class StoreInterviewRequest extends FormRequest
             'job.description' => ['nullable', 'string', 'max:5000'],
             'job.requirements' => ['nullable', 'string', 'max:5000'],
 
+            // Optional: practice for a job analyzed in Job-Fit (its job, its CV, its strengths and gaps).
+            'job_fit_analysis_id' => ['nullable', 'integer', Rule::exists('job_fit_analyses', 'id')->where('user_id', $userId)],
+
             // Optional CV (must belong to this user)
             'resume_id' => ['nullable', 'integer', Rule::exists('resumes', 'id')->where('user_id', $userId)],
             'resume_version_id' => ['nullable', 'integer', Rule::exists('resume_versions', 'id')->where('user_id', $userId)],

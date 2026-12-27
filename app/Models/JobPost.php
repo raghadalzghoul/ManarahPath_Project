@@ -16,7 +16,13 @@ class JobPost extends Model
         'level',
         'description',
         'requirements',
+        'scope',
     ];
+
+    protected function casts(): array
+    {
+        return ['scope' => 'array'];
+    }
 
     public function user(): BelongsTo
     {
